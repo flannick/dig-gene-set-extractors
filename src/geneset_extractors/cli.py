@@ -170,6 +170,9 @@ def _add_gmt_flags(parser: argparse.ArgumentParser) -> None:
 
 
 def _add_provenance_flags(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--evaluate-gene-sets", action="store_true", help="Write geneset.evaluation.tsv after provenance generation.")
+    parser.add_argument("--skip-evaluation", action="store_true", help="Disable requested gene-set evaluation.")
+    parser.add_argument("--evaluation-reference", action="append", help="Reference GMT file or directory; repeat for multiple sources.")
     parser.add_argument(
         "--provenance_overlay_json",
         help="Optional JSON overlay that adds canonical URIs, public URLs, and operation replay metadata to emitted provenance.",

@@ -39,6 +39,31 @@ LEGACY_PROVENANCE_FILENAME = "geneset.provenance.legacy.json"
 DAPPER_PROVENANCE_FILENAME = "geneset.provenance.dapper.yaml"
 
 
+def _evaluation_references() -> list[str]:
+    command = list(sys.argv)
+    references = []
+    for index, token in enumerate(command):
+        if token == "--evaluation-reference" and index + 1 < len(command):
+            references.append(command[index + 1])
+        elif token.startswith("--evaluation-reference="):
+            references.append(token.split("=", 1)[1])
+    return references
+
+
+def _write_requested_evaluation(output_dir: Path) -> None:
+    command = set(sys.argv)
+    if "--skip-evaluation" in command or "--evaluate-gene-sets" not in command:
+        return
+    references = _evaluation_references()
+    if not references:
+        raise ValueError("--evaluation-reference is required unless --skip-evaluation is used")
+    gmt_path = output_dir / "genesets.gmt"
+    if not gmt_path.exists():
+        return
+    from geneset_extractors.core.gene_set_evaluation import write_gmt_evaluation
+    write_gmt_evaluation(gmt_path, references, output_dir / "geneset.evaluation.tsv")
+
+
 def build_geneset_id(converter_name: str, file_hashes: list[str], params: dict[str, object]) -> str:
     return stable_hash_object(
         {
@@ -84,6 +109,7 @@ def write_metadata(path: str | Path, payload: dict[str, object]) -> None:
             legacy_provenance_path=legacy_path,
             dapper_provenance_path=p.parent / DAPPER_PROVENANCE_FILENAME,
         )
+        _write_requested_evaluation(p.parent)
 
 
 def write_provenance_from_metadata(
